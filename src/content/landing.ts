@@ -76,6 +76,58 @@ const configs: LandingConfig[] = [
       },
     ],
   },
+  {
+    category: "aerial-work-platform",
+    subcategory: "spider-lift",
+    label: "Spider Lifts",
+    product: "Spider Lift",
+    headline: "Spider Lifts for Sale & Rent",
+    intro:
+      "Compact tracked spider lifts, articulated and telescopic, from 20 m to 41 m working height. Buy new or rent for your project, with delivery, operator training and service support across India.",
+    metaTitle: "Spider Lifts for Sale & Rent | Tracked Articulated & Telescopic | Mtandt",
+    metaDescription:
+      "Buy or rent tracked spider lifts from Mtandt. Electric, hybrid and diesel articulated and telescopic models from 20 m to 41 m working height, with delivery, training and service support.",
+    points: [
+      {
+        title: "20 m to 41 m reach",
+        text: "Articulated and telescopic booms for high work where a truck or large boom cannot go.",
+      },
+      {
+        title: "Tracked & compact",
+        text: "Light crawler chassis with outriggers for tight access, soft ground and finished floors.",
+      },
+      {
+        title: "Electric, hybrid & diesel",
+        text: "Quiet electric units for indoors, hybrid for both, and diesel for outdoor sites.",
+      },
+    ],
+  },
+  {
+    category: "aerial-work-platform",
+    subcategory: "vertical-lift",
+    label: "Vertical Lifts",
+    product: "Vertical Lift",
+    headline: "Vertical Lifts for Sale & Rent",
+    intro:
+      "Electric single and dual mast vertical lifts and self-propelled mast booms, from 8 m to 14 m working height. Buy new or rent for your project, with delivery, operator training and service support across India.",
+    metaTitle: "Vertical Lifts for Sale & Rent | Mast Lifts & Mast Booms | Mtandt",
+    metaDescription:
+      "Buy or rent electric vertical lifts from Mtandt. Single and dual mast lifts and self-propelled mast booms from 8 m to 14 m working height, with delivery, training and service support.",
+    points: [
+      {
+        title: "8 m to 14 m height",
+        text: "One-person access for maintenance, installation and stock work indoors.",
+      },
+      {
+        title: "Single & dual mast",
+        text: "Push-around mast lifts and self-propelled mast booms that fit through doorways and aisles.",
+      },
+      {
+        title: "All electric",
+        text: "Quiet, zero-emission and light on floors, for offices, malls, factories and warehouses.",
+      },
+    ],
+  },
 ];
 
 export const landingConfig = (category: string, subcategory: string) =>
@@ -85,16 +137,19 @@ export const landingConfig = (category: string, subcategory: string) =>
 export const oldLandingPaths: Record<string, string> = {
   "/boom-lifts": subcategoryHref("aerial-work-platform", "boom-lift"),
   "/scissor-lifts": subcategoryHref("aerial-work-platform", "scissor-lift"),
+  "/spider-lifts": subcategoryHref("aerial-work-platform", "spider-lift"),
+  "/vertical-lifts": subcategoryHref("aerial-work-platform", "vertical-lift"),
 };
 
 /**
- * One cut of a hero video: a short, muted, looping MP4 (10–15 s, H.264, no audio) and its
- * first frame as `poster` (shown while loading and to visitors who prefer reduced motion).
- * `width` and `height` are the video's pixel size: the banner takes that shape, so the
- * whole frame shows instead of being cropped to fit.
+ * One cut of a hero banner: a short, muted, looping MP4 (10–15 s, H.264, no audio) and its
+ * first frame as `poster` (shown while loading and to visitors who prefer reduced motion), or
+ * a still image alone (`poster` with no `src`). `width` and `height` are its pixel size: the
+ * banner takes that shape, so the whole frame shows instead of being cropped to fit.
  */
 export type HeroVideo = {
-  src: string;
+  /** The video; none for a still banner. */
+  src?: string;
   poster: string;
   width: number;
   height: number;
@@ -113,6 +168,11 @@ export type HeroMedia = { wide?: HeroVideo; tall?: HeroVideo };
 const file = (name: string) => `/api/media/file/${encodeURIComponent(name)}`;
 const wide = (video: string, poster: string): HeroVideo => ({ src: file(video), poster: file(poster), width: 1920, height: 800 });
 const tall = (video: string, poster: string): HeroVideo => ({ src: file(video), poster: file(poster), width: 1080, height: 1920 });
+/** Still banners shipped with the site (public/landing): 1920×800 wide, 1080×1920 tall. */
+const stills = (name: string): HeroMedia => ({
+  wide: { poster: `/landing/${name}-wide.jpg`, width: 1920, height: 800 },
+  tall: { poster: `/landing/${name}-tall.jpg`, width: 1080, height: 1920 },
+});
 
 const boomLiftFilm: HeroMedia = {
   wide: wide("24.WEBSITE VIDEO ANIMATION - DESKTOP SIZE.mp4", "hero-boom-lift-wide.jpg"),
@@ -127,6 +187,8 @@ const heroMedia: Record<string, HeroMedia> = {
     wide: wide("24.WEBSITE VIDEO ANIMATION - DESKTOP SIZE -SCISSOR LIFT.mp4", "hero-scissor-lift-wide.jpg"),
     tall: tall("25.WEBSITE VIDEO ANIMATION - MOBILE SIZE - SCISSOR LIFT.mp4", "hero-scissor-lift-tall.jpg"),
   },
+  "aerial-work-platform/spider-lift": stills("spider-lift"),
+  "aerial-work-platform/vertical-lift": stills("vertical-lift"),
 };
 
 export const landingMedia = (category: string, subcategory?: string): HeroMedia =>
