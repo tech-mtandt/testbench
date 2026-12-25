@@ -5,7 +5,7 @@ import { PhoneIcon } from "@/ui/Icons";
 
 /**
  * Full-bleed landing hero: an optional muted looping video (poster for slow connections and
- * reduced motion) under a dark gradient, the page title and one line of copy, a primary
+ * reduced motion), or a still banner image, under a dark gradient, the page title and one line of copy, a primary
  * "Get a quote" action, call and brochure actions, and a strip of short facts.
  *
  * With a video, the banner takes the video's shape (the wide cut on landscape screens, the
@@ -59,7 +59,7 @@ export default function LandingHero({
       className={`relative isolate flex flex-col overflow-hidden bg-ink text-white ${height}`}
       style={shape}
     >
-      {/* Media: video when given, else a quiet brand backdrop. */}
+      {/* Media: video or still banner when given, else a quiet brand backdrop. */}
       {main ? (
         <>
           {/* Poster: shown while the video loads (a video set in the admin may have none). */}
@@ -78,6 +78,7 @@ export default function LandingHero({
               />
             </picture>
           )}
+          {main.src && (
           <video
             className="absolute inset-0 -z-20 h-full w-full object-cover motion-reduce:hidden"
             autoPlay
@@ -87,7 +88,7 @@ export default function LandingHero({
             preload="metadata"
             aria-hidden
           >
-            {portrait && (
+            {portrait?.src && (
               <source
                 media="(orientation: portrait)"
                 src={portrait.src}
@@ -96,6 +97,7 @@ export default function LandingHero({
             )}
             <source src={main.src} type="video/mp4" />
           </video>
+          )}
         </>
       ) : (
         <div aria-hidden className="landing-backdrop absolute inset-0 -z-20" />
