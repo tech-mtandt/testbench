@@ -312,7 +312,25 @@ const renamed: Record<string, NavLink> = {
 };
 
 const links = (v: { label: string; href: string }[] | null | undefined): NavLink[] =>
-  (v ?? []).map(({ label, href }) => renamed[href] ?? { label, href: hub(href) });
+  (v ?? []).map(({ label, href }) => renamed[href] ?? { label, href });
+
+/**
+ * Menu and footer links as the site serves them (hub, renamed). Applied on every request, after
+ * the cache: the data cache outlives deploys, so mapping inside it kept new landing pages (spider
+ * and vertical lifts) out of the menu until the cached copy expired.
+ */
+const withCurrentLinks = (site: SiteData): SiteData => {
+  const link = (l: NavLink): NavLink => renamed[l.href] ?? { ...l, href: hub(l.href) };
+  return {
+    ...site,
+    mainNav: site.mainNav.map((item): NavItem =>
+      item.kind === "link"
+        ? { ...item, href: hub(item.href) }
+        : { ...item, groups: item.groups.map((g) => ({ ...g, ...(g.href ? { href: hub(g.href) } : {}), links: g.links.map(link) })) },
+    ),
+    footer: { ...site.footer, columns: site.footer.columns.map((c) => ({ ...c, links: c.links.map(link) })), legal: site.footer.legal.map(link) },
+  };
+};
 
 const readSite = cached(async (): Promise<SiteData> => {
   const doc = await readGlobal<SiteSetting>("site-settings");
@@ -322,10 +340,10 @@ const readSite = cached(async (): Promise<SiteData> => {
     contact: { phone, phoneHref, email, whatsapp },
     socials: (doc.socials ?? []).map(({ key, label, href }) => ({ key, label, href })),
     mainNav: (doc.mainNav ?? []).map((item): NavItem => {
-      if (item.kind === "link") return { label: item.label, kind: "link", href: hub(item.href ?? "") };
+      if (item.kind === "link") return { label: item.label, kind: "link", href: item.href ?? "" };
       const groups = (item.groups ?? []).map((g): NavGroup => ({
         label: g.label,
-        ...(g.href ? { href: hub(g.href) } : {}),
+        ...(g.href ? { href: g.href } : {}),
         links: links(g.links),
       }));
       return { label: item.label, kind: item.kind, groups };
@@ -338,9 +356,10 @@ const readSite = cached(async (): Promise<SiteData> => {
     },
     defaults: { title: doc.defaults.title, description: doc.defaults.description },
   };
-}, "site-settings");
+  // Key versioned with the stored shape: entries cached before v2 hold already-mapped links.
+}, "site-settings:v2");
 
 /** Header/footer/contact content from the CMS, or the static values above until it is saved. */
 export async function getSite(): Promise<SiteData> {
-  return readSite();
+  return withCurrentLinks(await readSite());
 }
