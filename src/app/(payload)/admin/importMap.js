@@ -28,6 +28,7 @@ import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c08
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { ProductCsvImport as ProductCsvImport_9769196915902e9c97c62f42262be20d } from '../../../cms/admin/ProductCsvImport'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { LeadsNavLink as LeadsNavLink_5175ca8ebff8cdc4334fb05fcb4626e9 } from '../../../cms/admin/LeadsNavLink'
 import { LeadsDashboardLink as LeadsDashboardLink_1bd1819cd672ba8c420eb352c3ec9b89 } from '../../../cms/admin/LeadsDashboardLink'
 import { ImportPanel as ImportPanel_4d16c96ef6a5faae225577da5e88c6cc } from '../../../cms/admin/ImportPanel'
@@ -67,6 +68,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/cms/admin/ProductCsvImport#ProductCsvImport": ProductCsvImport_9769196915902e9c97c62f42262be20d,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/cms/admin/LeadsNavLink#LeadsNavLink": LeadsNavLink_5175ca8ebff8cdc4334fb05fcb4626e9,
   "/cms/admin/LeadsDashboardLink#LeadsDashboardLink": LeadsDashboardLink_1bd1819cd672ba8c420eb352c3ec9b89,
   "/cms/admin/ImportPanel#ImportPanel": ImportPanel_4d16c96ef6a5faae225577da5e88c6cc,

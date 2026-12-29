@@ -1336,6 +1336,48 @@ export interface ProductListing {
    * Spec column names of this listing (reference only)
    */
   columns?: string[] | null;
+  /**
+   * Comparison table, buying advice, price factors… Start each section with an H2. Bullet lists show in two columns with yellow markers. Add Comparison cards or a Button with the + block menu.
+   */
+  bottomContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Shown below the Bottom content as "Frequently asked questions", and given to Google as FAQ data.
+   */
+  faqs?:
+    | {
+        question: string;
+        answer: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        id?: string | null;
+      }[]
+    | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -2345,6 +2387,14 @@ export interface ProductListingsSelect<T extends boolean = true> {
         id?: T;
       };
   columns?: T;
+  bottomContent?: T;
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   meta?:
     | T
     | {

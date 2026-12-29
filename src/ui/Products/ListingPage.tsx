@@ -5,6 +5,7 @@ import { redirectLegacy } from "@/content/legacy-redirects";
 import { categoryHref, getCatalog, resolveSegments, getListing, hasListing, listingHref, subcategoryHref, summarize, type FacetKey, type Mode } from "@/content/products";
 import { landingConfig } from "@/content/landing";
 import { Breadcrumbs } from "@/ui/PageChrome";
+import ListingBottom from "./ListingBottom";
 import ListingView, { type FacetGroup, type NavOption } from "./ListingView";
 
 export type ListingParams = { params: Promise<{ category: string; subcategory: string }> };
@@ -96,6 +97,13 @@ export default async function ListingPage({ mode, params }: ListingParams & { mo
         categoryNav={categoryNav}
         subcategoryNav={subcategoryNav}
         sorts={l.sorts}
+        below={
+          <ListingBottom
+            bottom={l.bottom}
+            faqs={l.faqs ?? []}
+            product={landingConfig(category, subcategory)?.product ?? l.subcategory.name}
+          />
+        }
       />
     </div>
   );
