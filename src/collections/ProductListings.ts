@@ -1,5 +1,20 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import { BlocksFeature, EXPERIMENTAL_TableFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { ButtonBlock, ComparisonCards } from '../blocks/listingBlocks'
 import { listingHref, subcategorySlug } from '../content/urls'
+
+/**
+ * Bottom content editor: the default tools with H2–H4 only (the page has its own H1), tables,
+ * and the Comparison cards and Button blocks.
+ */
+const bottomEditor = lexicalEditor({
+  features: ({ defaultFeatures }) => [
+    ...defaultFeatures.filter((f) => f.key !== 'heading'),
+    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
+    EXPERIMENTAL_TableFeature(),
+    BlocksFeature({ blocks: [ComparisonCards, ButtonBlock] }),
+  ],
+})
 
 /** Keep `path` (the public URL, used for the SEO preview and admin list) in sync. */
 const setPath: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
@@ -95,6 +110,37 @@ export const ProductListings: CollectionConfig = {
               type: 'text',
               hasMany: true,
               admin: { description: 'Spec column names of this listing (reference only)' },
+            },
+          ],
+        },
+        {
+          label: 'Below the products',
+          description:
+            'Shown under the page numbers, in the product column, on the first page only (hidden once a visitor filters or moves to page 2). Empty fields are hidden. Each Buy and Rent listing has its own.',
+          fields: [
+            {
+              name: 'bottomContent',
+              type: 'richText',
+              label: 'Bottom content',
+              editor: bottomEditor,
+              admin: {
+                description:
+                  'Comparison table, buying advice, price factors… Start each section with an H2. Bullet lists show in two columns with yellow markers. Add Comparison cards or a Button with the + block menu.',
+              },
+            },
+            {
+              name: 'faqs',
+              type: 'array',
+              label: 'FAQs',
+              labels: { singular: 'FAQ', plural: 'FAQs' },
+              admin: {
+                initCollapsed: true,
+                description: 'Shown below the Bottom content as "Frequently asked questions", and given to Google as FAQ data.',
+              },
+              fields: [
+                { name: 'question', type: 'text', required: true },
+                { name: 'answer', type: 'richText', required: true },
+              ],
             },
           ],
         },

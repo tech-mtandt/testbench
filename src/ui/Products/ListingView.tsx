@@ -24,9 +24,14 @@ type Props = {
   categoryNav: NavOption[];
   subcategoryNav: NavOption[];
   sorts: SortOption[];
+  /**
+   * Content under the page numbers (admin > Product Listings > Below the products), rendered on
+   * the server: shown on the first page while no filter is set.
+   */
+  below?: React.ReactNode;
 };
 
-export default function ListingView({ mode, title, description, products, groups, categoryNav, subcategoryNav, sorts }: Props) {
+export default function ListingView({ mode, title, description, products, groups, categoryNav, subcategoryNav, sorts, below }: Props) {
   const [sel, setSel] = useState<Partial<Record<FacetKey, string[]>>>({});
   const [height, setHeight] = useHeightRange();
   const [sort, setSort] = useState(0);
@@ -69,6 +74,7 @@ export default function ListingView({ mode, title, description, products, groups
   }, [matching, height, sort, sorts]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const filtering = Object.values(sel).some((ids) => ids?.length) || height != null;
   const current = Math.min(page, pages - 1);
   const visible = filtered.slice(current * PER_PAGE, current * PER_PAGE + PER_PAGE);
   const count = (key: FacetKey, id: string) => products.filter((p) => p.facets[key]?.includes(id)).length;
@@ -211,6 +217,8 @@ export default function ListingView({ mode, title, description, products, groups
             </button>
           </nav>
         )}
+
+        {current === 0 && !filtering && below}
       </section>
       <CompareBar />
     </div>

@@ -7,6 +7,7 @@ import {
   getCategory,
   getProduct,
   isLaunchAddress,
+  retiredProductRange,
   listingHref,
   productHref,
   productLink,
@@ -40,9 +41,12 @@ export default async function Page({ params }: Params) {
   const { category, subcategory, canonical } = resolveSegments(catSeg, subSeg);
   const found = await resolveProduct(product, { category, subcategory });
   if (!found) {
-    // A machine from the launch catalogue that has since been removed: its old links and search
-    // results go to its range rather than a dead end.
-    if (isLaunchAddress(product) && (await getCategory(category))?.subcategories.some((s) => s.slug === subcategory)) {
+    // A machine from the launch catalogue, or one still in the CMS but taken off the site: its old
+    // links and search results go to its range rather than a dead end.
+    if (
+      (isLaunchAddress(product) || (await retiredProductRange(product))) &&
+      (await getCategory(category))?.subcategories.some((s) => s.slug === subcategory)
+    ) {
       permanentRedirect(subcategoryHref(category, subcategory));
     }
     notFound();

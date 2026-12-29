@@ -226,6 +226,84 @@ body {
     }
   }
 
+  // Product listing "Below the products" (ui/Products/ListingBottom): comparison table, buying
+  // advice and price factors from the CMS's Bottom content. Each H2 starts a section.
+  .listing-bottom__content {
+    @apply text-sm leading-relaxed text-ink-soft md:text-base;
+    > * + * {
+      @apply mt-3;
+    }
+    h2 {
+      @apply mt-10 mb-4 text-xl font-bold text-ink md:text-2xl;
+    }
+    > h2:first-child {
+      @apply mt-0;
+    }
+    h3 {
+      @apply mt-6 mb-2 text-base font-bold text-ink md:text-lg;
+    }
+    h4 {
+      @apply mt-4 mb-1 font-bold text-ink;
+    }
+    a:not(.btn-yellow) {
+      @apply font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4;
+    }
+    strong {
+      @apply text-ink;
+    }
+    img {
+      @apply h-auto max-w-full rounded;
+    }
+    // Bullet lists: two columns with yellow square markers (e.g. price factors).
+    ul {
+      @apply grid gap-x-8 gap-y-2 sm:grid-cols-2;
+      li {
+        @apply relative pl-5;
+        &::before {
+          content: "";
+          @apply absolute left-0 top-[0.55em] h-2.5 w-2.5 bg-brand ring-1 ring-ink/20;
+        }
+      }
+    }
+    ol {
+      @apply list-decimal space-y-1 pl-5;
+    }
+    // Tables scroll sideways on narrow screens; the first row (header) is black.
+    .lexical-table-container {
+      @apply my-4 overflow-x-auto;
+    }
+    table {
+      @apply w-full min-w-[32rem] border-collapse text-left text-sm;
+    }
+    th,
+    td {
+      @apply border-b border-black/10 px-4 py-3 align-top;
+    }
+    th {
+      @apply bg-ink font-semibold text-white;
+    }
+    tbody tr:first-child td {
+      @apply bg-ink font-semibold text-white;
+    }
+    th p,
+    td p {
+      @apply m-0;
+    }
+    // The cell's paragraph would otherwise keep the body text colour on the black header.
+    th *,
+    tbody tr:first-child td * {
+      @apply text-white;
+    }
+  }
+  .listing-bottom__answer {
+    a {
+      @apply font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4;
+    }
+    > * + * {
+      @apply mt-2;
+    }
+  }
+
   // Rich text from Payload/Lexical and legacy HTML
   .prose-legacy {
     @apply text-ink-soft;

@@ -114,6 +114,9 @@ export type Listing = {
   columns: string[];
   sorts: SortOption[];
   meta: Meta;
+  /** "Below the products" (admin): rich text as saved, rendered by ui/Products/ListingBottom. */
+  bottom?: unknown;
+  faqs?: { q: string; a: unknown }[];
   products: CatalogProduct[];
 };
 
@@ -285,22 +288,50 @@ function mapListing(d: ListingDoc): [string, RawListing] | null {
         keywords: text(d.metaKeywords),
         image: fileUrl(d.meta?.image),
       },
+      bottom: d.bottomContent ?? null,
+      faqs: (d.faqs ?? []).map((f) => ({ q: f.question, a: f.answer })),
     },
   ];
 }
 
 // ---------- cached reads ----------
 
+/**
+ * Listing records. Their old hand-made product lists aren't read (listings fill themselves from
+ * the products, see listingProducts). Until admin > Apply database updates has added the "Below
+ * the products" fields (migration 20261229_120000_listing_bottom), reading them fails: the
+ * listings are then read without them, so the pages keep their CMS headings meanwhile.
+ */
+async function readListings(): Promise<ListingDoc[] | null> {
+  const args = {
+    collection: "product-listings" as CollectionSlug,
+    limit: 0,
+    pagination: false,
+    depth: 1,
+    populate: { "product-categories": { slug: true } } as PopulateType,
+  };
+  try {
+    const payload = await payloadClient();
+    try {
+      const { docs } = await payload.find({ ...args, select: { products: false } as SelectType });
+      return docs.length ? (docs as unknown as ListingDoc[]) : null;
+    } catch (err) {
+      console.warn('[cms] product listings read without "Below the products" (run Apply database updates)', (err as Error).message);
+      const { docs } = await payload.find({ ...args, select: { products: false, bottomContent: false, faqs: false } as SelectType });
+      return docs.length ? (docs as unknown as ListingDoc[]) : null;
+    }
+  } catch (err) {
+    console.error('[cms] collection "product-listings" read failed', err);
+    markCmsFailure();
+    return null;
+  }
+}
+
 const readTaxonomy = cached(async (): Promise<Taxonomy> => {
   const [cats, attrs, lists] = await Promise.all([
     find<CategoryDoc>("product-categories", { depth: 0, sort: ["order", "id"] }),
     find<AttributeDoc>("product-attributes", { depth: 0, sort: "id" }),
-    // Listings fill themselves from the products (listingProducts); their old hand-made lists aren't read.
-    find<ListingDoc>("product-listings", {
-      depth: 1,
-      select: { products: false } as SelectType,
-      populate: { "product-categories": { slug: true } } as PopulateType,
-    }),
+    readListings(),
   ]);
 
   let categories = json.categories;
@@ -325,7 +356,8 @@ const readTaxonomy = cached(async (): Promise<Taxonomy> => {
     : json.listings;
 
   return { categories, aliases, listings, facets };
-}, "products:taxonomy");
+  // Key carries the shape version (listings gained bottom content and FAQs).
+}, "products:taxonomy:v2");
 
 /** On the site catalogue: available to buy or to rent (merged rent pages are neither). */
 const LISTED: Where = { or: [{ forSale: { equals: true } }, { forRent: { equals: true } }] };
@@ -512,6 +544,48 @@ function modelCodeOwner(
  * A product address from the launch catalogue whose machine is no longer on the site (removed
  * in the CMS): such pages redirect to their range instead of showing "not found".
  */
+/**
+ * The range (category, subcategory) of a launch-catalogue product address, for old links with
+ * no range in them (/product-detail/<slug>) whose machine is no longer on the site.
+ */
+export function launchRange(address: string): { category: string; subcategory: string; rent: boolean } | null {
+  const slug = addressSlug(address);
+  for (const s of [slug, renamedTo[slug], renamedFrom[slug]]) {
+    const p = s ? jsonBySlug.get(s) : undefined;
+    if (p?.category && p.subcategory) return { category: p.category, subcategory: p.subcategory, rent: p.rent && !p.buy };
+  }
+  return null;
+}
+
+/**
+ * The range of a product that is still in the CMS but no longer on the site (neither for sale
+ * nor for rent, e.g. the scissor lifts replaced by the MDXS models on 30 Nov 2026), found by its
+ * slug or one of its Old addresses: such addresses redirect to the range instead of 404ing.
+ */
+export async function retiredProductRange(address: string): Promise<{ category: string; subcategory: string; rent: boolean } | null> {
+  const slug = addressSlug(address);
+  try {
+    const payload = await payloadClient();
+    const { docs } = await payload.find({
+      collection: "products",
+      where: { or: [{ slug: { equals: slug } }, { slug: { equals: address } }, { "formerSlugs.slug": { equals: slug } }] },
+      limit: 1,
+      depth: 1,
+      select: { slug: true, subcategory: true, productCategory: true, forRent: true, forSale: true } as SelectType,
+      populate: { "product-categories": { slug: true } } as PopulateType,
+    });
+    const d = docs[0] as unknown as ProductDoc | undefined;
+    const cat = d && obj(d.productCategory);
+    const sub = d?.subcategory ? subcategorySlug(d.subcategory) : null;
+    if (!d || !sub) return null;
+    const category = cat?.slug ?? (await getCatalog()).categories.find((c) => c.subcategories.some((s) => s.slug === sub))?.slug;
+    return category ? { category, subcategory: sub, rent: /-rent$/.test(slug) } : null;
+  } catch (err) {
+    console.error("[cms] retired product lookup failed", err);
+    return null;
+  }
+}
+
 export const isLaunchAddress = (address: string) => {
   const slug = addressSlug(address);
   return jsonBySlug.has(slug) || slug in renamedTo || slug in renamedFrom;
@@ -556,6 +630,8 @@ export async function getListing(mode: Mode, cat: string, sub: string): Promise<
     columns: raw?.columns ?? ["Model No", "Working Height", "Platform Height"],
     sorts: raw?.sorts ?? [],
     meta: raw?.meta ?? {},
+    bottom: raw?.bottom ?? null,
+    faqs: raw?.faqs ?? [],
     products: listingProducts(c, mode, cat, sub),
   };
 }
