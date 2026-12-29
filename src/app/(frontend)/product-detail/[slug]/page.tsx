@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { redirectLegacy } from "@/content/legacy-redirects";
-import { getProductOrRenamed, productLink, resolveProduct } from "@/content/products";
+import { getCategory, getProductOrRenamed, launchRange, listingHref, productLink, resolveProduct, retiredProductRange } from "@/content/products";
 import ProductDetail, { productMetadata } from "@/ui/Products/ProductDetail";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -25,6 +25,12 @@ export default async function Page({ params }: Params) {
   if (p && (placed(p) || p.slug !== slug)) permanentRedirect(productLink(p, found.rent));
   if (!p) {
     redirectLegacy(`/product-detail/${slug}`);
+    // A machine no longer on the site (old blog links): its range's buy listing, or the rent
+    // listing for an old rent page, not a 404.
+    const range = launchRange(slug) ?? (await retiredProductRange(slug));
+    if (range && (await getCategory(range.category))?.subcategories.some((s) => s.slug === range.subcategory)) {
+      permanentRedirect(listingHref(range.rent ? "rental" : "buy", range.category, range.subcategory));
+    }
     notFound();
   }
   return <ProductDetail p={p} crumbs={[{ label: "Products", href: "/products" }, { label: p.title }]} />;

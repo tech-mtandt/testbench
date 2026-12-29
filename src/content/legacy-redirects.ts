@@ -68,6 +68,20 @@ export const legacyRedirects: Record<string, string> = {
   "/custom-product-detail-buy/tools-and-supplies/web-systems-international": "/web-systems-international",
   "/custom-product-detail-buy/fall-protection-lifeline-systems/safety-barriers-system":
     "/custom-product-detail-buy/fall-protection-lifeline-systems/safety-barrier-system",
+  // Old product links in blog posts (Ahrefs audit of 23 Dec 2026, rows 1-12 of the broken-URL
+  // sheet): machines no longer on the site, sent to the listing the sheet names.
+  "/product-detail/articulated-38": buyListing("aerial-work-platform", "boom-lift"),
+  "/product-detail/telescopic-boom-lift-28": buyListing("aerial-work-platform", "boom-lift"),
+  "/product-detail/articulated-rent-38": rentListing("aerial-work-platform", "boom-lift"),
+  "/product-detail/telescopic-boom-lift-28r": rentListing("aerial-work-platform", "boom-lift"),
+  "/product-detail/telescopic-boom-lift-rent": rentListing("aerial-work-platform", "boom-lift"),
+  "/product-detail/scissor-lift-electric-1380-mtr-rent": rentListing("aerial-work-platform", "scissor-lift"),
+  "/product-detail/scissor-lift-electric-8-mtr-2": buyListing("aerial-work-platform", "scissor-lift"),
+  "/product-detail/scissor-lift-electric-96-mtr": buyListing("aerial-work-platform", "scissor-lift"),
+  "/product-detail/scissor-lift-electric-12-mtr-2": buyListing("aerial-work-platform", "scissor-lift"),
+  "/product-detail/scissor-lift-electric-1430-mtr": buyListing("aerial-work-platform", "scissor-lift"),
+  "/product-detail/scissor-lift-electric-1570-mtr-6": buyListing("aerial-work-platform", "scissor-lift"),
+  "/product-detail/self-propelled-electric-dingli-jcpt1008acs": buyListing("aerial-work-platform", "scissor-lift"),
 };
 
 const decode = (s: string) => {
